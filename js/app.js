@@ -1,7 +1,43 @@
 // ==========================================================================
 // Jasna-LTX · Open Design High-Performance Frontend Engine
 // ==========================================================================
+(function () {
+  const TARGET_PASS = '911911';
+  const STORAGE_KEY = 'site_auth_passed';
 
+  const overlay = document.getElementById('auth-overlay');
+  const input = document.getElementById('auth-password');
+  const submitBtn = document.getElementById('auth-submit');
+  const errorMsg = document.getElementById('auth-error');
+
+  // 如果已经验证过，直接放行
+  if (localStorage.getItem(STORAGE_KEY) === 'true') {
+    return;
+  }
+
+  // 否则显示遮罩层并禁止背景滚动
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  function checkPassword() {
+    if (input.value === TARGET_PASS) {
+      localStorage.setItem(STORAGE_KEY, 'true');
+      overlay.style.display = 'none';
+      document.body.style.overflow = '';
+    } else {
+      errorMsg.style.display = 'block';
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  submitBtn.addEventListener('click', checkPassword);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      checkPassword();
+    }
+  });
+})();
 (function() {
   'use strict';
 

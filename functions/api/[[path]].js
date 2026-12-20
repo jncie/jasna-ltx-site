@@ -67,6 +67,12 @@ export async function onRequest(context) {
 
   if (method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
 
+  // Administrative access is disabled until a server-side identity is configured.
+  if (path === '/api/feedback/review' || path === '/api/submissions/block' ||
+      (path === '/api/feedback' && method === 'GET')) {
+    return err('administrative access is disabled', 403);
+  }
+
   const KV = env && env.LTX_KV;
   if (!KV) return err('kv binding missing', 500);
 
@@ -97,11 +103,13 @@ export async function onRequest(context) {
       items.sort((a, b) => Number(a.id) - Number(b.id));
       const out = items.map((v) => {
         const liked = Array.isArray(v.liked) ? v.liked : [];
-        return Object.assign({}, v, {
+        const { client: owner, liked: voters, ...publicComment } = v;
+        return {
+          ...publicComment,
           likes: liked.length,
           liked: client ? liked.indexOf(client) !== -1 : false,
-          mine: client ? v.client === client : false,
-        });
+          mine: client ? owner === client : false,
+        };
       });
       return json({ ok: true, data: { items: out } });
     }

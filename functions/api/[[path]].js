@@ -102,8 +102,8 @@ export async function onRequest(context) {
       const items = await listItems(KV, 'comment:' + code + ':');
       items.sort((a, b) => Number(a.id) - Number(b.id));
       const out = items.map((v) => {
-        const liked = Array.isArray(v.liked) ? v.liked : [];
         const { client: owner, liked: voters, ...publicComment } = v;
+        const liked = Array.isArray(voters) ? voters : [];
         return {
           ...publicComment,
           likes: liked.length,

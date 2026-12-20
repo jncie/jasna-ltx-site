@@ -280,16 +280,93 @@
 .card img{object-fit:cover!important;object-position:50% 22%!important;background:#0b0f14}
 </style>
 <link rel="stylesheet" href="xd_plus.css?v=1">
+<style id="homepage-password-style">
+/* 访问密码遮罩层样式 */
+#auth-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #0c0c0e;
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(10px);
+}
+
+.auth-box {
+  background-color: #141418;
+  padding: 2rem;
+  border-radius: 12px;
+  border: 1px solid #2a2a32;
+  width: 90%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.auth-box h2 {
+  color: #ffffff;
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+#auth-password {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background-color: #0c0c0e;
+  color: #fff;
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+  box-sizing: border-box;
+}
+
+#auth-password:focus {
+  border-color: #e83e8c;
+}
+
+#auth-submit {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: none;
+  background-color: #e83e8c;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+#auth-submit:hover {
+  opacity: 0.9;
+}
+
+#auth-error {
+  color: #ff4d4f;
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+#auth-overlay[hidden] { display: none; }
+</style>
 </head>
 <body>
 <!-- 访问密码遮罩层 -->
-<div id="auth-overlay" style="display: none;">
-  <div class="auth-box">
-    <h2>请输入访问密码</h2>
-    <input type="password" id="auth-password" placeholder="请输入 6 位数字密码" autocomplete="off" />
-    <button id="auth-submit">进入</button>
-    <p id="auth-error" style="display: none;">密码错误，请重试</p>
-  </div>
+<div id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <form id="auth-form" class="auth-box">
+    <h2 id="auth-title">请输入访问密码</h2>
+    <input type="password" id="auth-password" aria-label="访问密码"
+           placeholder="4 位数字密码" inputmode="numeric" maxlength="4" autocomplete="off" required />
+    <button type="submit" id="auth-submit">进入</button>
+    <p id="auth-error" role="alert" hidden>密码错误，请重试</p>
+  </form>
 </div>
 <!-- 蜜罐：真人看不见、点不到；自动抓页面链接的程序才会访问（worker/src/pass.ts，robots.txt 禁止抓 /api/） -->
 <a class="hp-link" href="/api/export" rel="nofollow" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">export</a>
@@ -553,6 +630,59 @@ body.xd-only-sub .card:not([data-xd-sub]){display:none!important}
   setInterval(check, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setTimeout(check, 4000);
+})();
+</script>
+<script id="homepage-password">
+(() => {
+  const password = '0911';
+  const sessionKey = 'jasna-home-unlocked-v2';
+  const overlay = document.getElementById('auth-overlay');
+  const form = document.getElementById('auth-form');
+  const input = document.getElementById('auth-password');
+  const error = document.getElementById('auth-error');
+  const app = document.getElementById('app');
+  const originalOverflow = document.body.style.overflow;
+
+  function unlock() {
+    overlay.hidden = true;
+    app.inert = false;
+    document.body.style.overflow = originalOverflow;
+  }
+
+  try {
+    if (sessionStorage.getItem(sessionKey) === 'yes') {
+      unlock();
+      return;
+    }
+  } catch {
+    // Storage can be unavailable in embedded or private browsers.
+  }
+
+  app.inert = true;
+  document.body.style.overflow = 'hidden';
+  input.focus();
+
+  input.addEventListener('input', () => {
+    error.hidden = true;
+    input.removeAttribute('aria-invalid');
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (input.value !== password) {
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.select();
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(sessionKey, 'yes');
+    } catch {
+      // Unlock this page even if the browser cannot remember the session.
+    }
+    unlock();
+  });
 })();
 </script>
 </body>

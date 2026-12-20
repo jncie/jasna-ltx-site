@@ -3,7 +3,8 @@
   "private": true,
   "description": "Jasna-LTX static site + Pages Functions API",
   "scripts": {
-    "deploy": "wrangler pages deploy . --project-name=jasna-ltx --branch=main"
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=jasna-ltx-site --branch=main",
+    "build": "node scripts/build-pages.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.165.0"
